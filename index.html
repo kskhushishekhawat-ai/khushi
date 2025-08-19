@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio - Khushi Shekhawat</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500&display=swap');
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+  height: 200vh;
+  background: black;
+  transition: background 0.3s;
+}
+
+/* Spline Background */
+spline-viewer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+}
+#lightScene { display: none; }
+
+/* Toggle button */
+.toggle-btn {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.6);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  transition: background 0.3s;
+  z-index: 999;
+}
+.toggle-btn img { width: 28px; height: 28px; pointer-events: none; }
+
+/* NAVBAR */
+.navbar {
+  position: fixed;
+  top: 20px;
+  left: 40px;
+  right: 40px;
+  height: 60px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 998;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  transition: background 0.3s;
+}
+
+/* NAV MENU ITEMS - elegant and subtle */
+.nav-menu {
+  display: flex;
+  gap: 50px;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  font-size: 1.05rem;
+  color: rgba(255,255,255,0.7);
+}
+
+.nav-menu a {
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  transition: color 0.3s;
+}
+
+.nav-menu a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0%;
+  height: 2px;
+  background: rgba(255,255,255,0.5);
+  transition: width 0.4s;
+}
+
+.nav-menu a:hover {
+  color: rgba(255,255,255,1);
+}
+
+.nav-menu a:hover::after {
+  width: 100%;
+}
+
+/* Light mode adjustments for nav */
+body.light-mode .nav-menu a {
+  color: rgba(0,0,0,0.7);
+}
+body.light-mode .nav-menu a::after {
+  background: rgba(0,0,0,0.5);
+}
+
+/* FLOATING NAME TEXT */
+.poster {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(36px, 8vw, 10vw);
+  font-weight: 800;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  letter-spacing: 6px;
+  z-index: 5;
+}
+
+.poster span {
+  opacity: 0;
+  display: inline-block;
+  background: linear-gradient(120deg, rgba(255,255,255,0.5), rgba(255,255,255,0.1), rgba(255,255,255,0.5));
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: revealLetter 1.2s forwards, shimmer 3s linear infinite;
+  animation-timing-function: ease-in-out;
+  transform: scale(0.95);
+}
+
+body.light-mode .poster span {
+  background: linear-gradient(120deg, rgba(0,0,0,0.6), rgba(0,0,0,0.2), rgba(0,0,0,0.6));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.poster .space { width: 0.5em; }
+
+@keyframes revealLetter {
+  0% { opacity: 0; transform: scale(0.95); background-position: 200% 0; }
+  50% { opacity: 0.6; transform: scale(1.02); background-position: 50% 50%; }
+  100% { opacity: 1; transform: scale(1); background-position: 0 100%; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- Spline Background -->
+<spline-viewer id="darkScene" url="https://prod.spline.design/OhIx9Ixi0UIpOXpY/scene.splinecode"></spline-viewer>
+<spline-viewer id="lightScene" url="https://prod.spline.design/z1ulVDFIdxHax7Jn/scene.splinecode"></spline-viewer>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="nav-menu">
+    <a href="#">Home</a>
+    <a href="#">About Me</a>
+    <a href="#">Journey</a>
+    <a href="#">Say Hello</a>
+  </div>
+</div>
+
+<!-- TOGGLE BUTTON -->
+<button class="toggle-btn" id="themeToggle">
+  <img id="themeIcon" src="moon.png" alt="Moon Icon">
+</button>
+
+<!-- NAME TEXT -->
+<div class="poster" id="poster"></div>
+
+<script type="module" src="https://unpkg.com/@splinetool/viewer@1.10.48/build/spline-viewer.js"></script>
+<script>
+const toggleBtn = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+const darkScene = document.getElementById('darkScene');
+const lightScene = document.getElementById('lightScene');
+const poster = document.getElementById('poster');
+
+let isDark = true;
+
+toggleBtn.addEventListener('click', () => {
+  isDark = !isDark;
+  if (isDark) {
+    darkScene.style.display = "block";
+    lightScene.style.display = "none";
+    themeIcon.src = "moon.png";
+    themeIcon.alt = "Moon Icon";
+    document.body.classList.remove('light-mode');
+  } else {
+    darkScene.style.display = "none";
+    lightScene.style.display = "block";
+    themeIcon.src = "sun.png";
+    themeIcon.alt = "Sun Icon";
+    document.body.classList.add('light-mode');
+  }
+});
+
+// Letter-by-letter smooth reveal
+const posterText = ["KHUSHI", "SHEKHAWAT"];
+posterText.forEach((word, wIndex) => {
+  word.split("").forEach((char, i) => {
+    const span = document.createElement('span');
+    span.textContent = char;
+    span.style.animationDelay = `${(i + wIndex * word.length) * 0.12}s`;
+    poster.appendChild(span);
+  });
+  if (wIndex < posterText.length - 1) {
+    const space = document.createElement('span');
+    space.classList.add('space');
+    space.textContent = " ";
+    poster.appendChild(space);
+  }
+});
+
+// Fade out on scroll
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const fadeStart = 0;
+  const fadeEnd = 300;
+  let opacity = 1 - (scrollY - fadeStart) / (fadeEnd - fadeStart);
+  opacity = Math.min(Math.max(opacity, 0), 1);
+  poster.style.opacity = opacity;
+});
+</script>
+</body>
+</html>
